@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>착유사 커뮤니티</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Pretendard,"Noto Sans KR",sans-serif;background:#f3f6f1;color:#1d261d}header{background:#176b3a;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}header b{font-size:20px}nav{background:#fff;border-bottom:1px solid #dfe7df;padding:10px 18px;display:flex;gap:8px;overflow:auto}nav button{border:1px solid #cfe0cf;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700}nav button.on{background:#176b3a;color:#fff}main{max-width:980px;margin:auto;padding:18px}.card{background:#fff;border:1px solid #dfe7df;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 4px 16px #0001}.post{cursor:pointer}.post:hover{border-color:#176b3a}.tag{color:#176b3a;font-weight:800;font-size:12px}.meta{color:#778;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cow img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}.comment{border-top:1px solid #eee;padding:10px 0}.hidden{display:none}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><b>🐄 착유사 커뮤니티</b><span>양도 게시판</span></header>
+<nav><button class="on" data-t="all">전체</button><button data-t="양도">농장 양도</button><button data-t="착유">착유 후기</button><button data-t="관리">관리 팁</button></nav>
+<main>
+<section class="card"><h2>공지</h2><p>착유사만 이용 가능합니다. 농장 양도 글은 양도 게시판에서 확인하세요.</p></section>
+<div id="list"></div>
+<section class="grid">
+<article class="card cow"><img src="https://kimluna.uk/milkk/MK/in/05.png" alt="모카"><h3>모카</h3><p>잘 나옴. 부끄러움 많음.</p></article>
+<article class="card cow"><img src="https://kimluna.uk/milkk/MI/in/08.png" alt="밀키"><h3>밀키</h3><p>착유 안 돼서 처분하려다 아까워서 그냥 넘김. 알아서 하셈.</p></article>
+</section>
+<section id="detail" class="card hidden"></section>
+</main>
+<script>
+const posts=[
+{t:"양도",title:"농장 팝니다. 젖소 두 마리 포함",body:"망해서 넘깁니다. 모카는 잘 나옴. 밀키는 안 나옴. 처분하려다 아까워서 같이 넘김. 알아서 하셈.",author:"전농장주",comments:["밀키는 왜 안 나와요?","예쁨받아야 나오는 타입 아닌가","모카만으로도 본전은 뽑겠네"]},
+{t:"착유",title:"양만 뽑으면 맛 떨어지는 거 맞죠?",body:"흥분하면 양은 느는데 건강이랑 기분 안 좋으면 맛이 확 떨어지네요.",author:"초원농장",comments:["맞음. 관리가 먼저임","밀키 같은 타입은 특히"]},
+{t:"관리",title:"목욕이랑 먹이기 순서 공유",body:"목욕, 먹이기, 재우기, 체온 확인. 기본만 해도 상태가 다릅니다.",author:"착유사협회",comments:["체온 확인 빼먹지 마세요"]}
+];
+const list=document.querySelector("#list"),detail=document.querySelector("#detail");
+function render(f="all"){list.innerHTML=posts.filter(p=>f=="all"||p.t==f).map((p,i)=>`<article class="card post" onclick="openPost(${posts.indexOf(p)})"><span class="tag">${p.t}</span><h3>${p.title}</h3><p class="meta">${p.author} · 댓글 ${p.comments.length}</p></article>`).join("")}
+function openPost(i){const p=posts[i];detail.classList.remove("hidden");detail.innerHTML=`<span class="tag">${p.t}</span><h2>${p.title}</h2><p>${p.body}</p><p class="meta">${p.author}</p>`+p.comments.map(c=>`<div class="comment"><b>관리자</b><br>${c}</div>`).join("");detail.scrollIntoView({behavior:"smooth"})}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");render(b.dataset.t)});
+render();
+</script></body></html>
