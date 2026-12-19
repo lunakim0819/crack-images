@@ -1,26 +1,906 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>착유사 커뮤니티</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Pretendard,"Noto Sans KR",sans-serif;background:#f3f6f1;color:#1d261d}header{background:#176b3a;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}header b{font-size:20px}nav{background:#fff;border-bottom:1px solid #dfe7df;padding:10px 18px;display:flex;gap:8px;overflow:auto}nav button{border:1px solid #cfe0cf;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700}nav button.on{background:#176b3a;color:#fff}main{max-width:980px;margin:auto;padding:18px}.card{background:#fff;border:1px solid #dfe7df;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 4px 16px #0001}.post{cursor:pointer}.post:hover{border-color:#176b3a}.tag{color:#176b3a;font-weight:800;font-size:12px}.meta{color:#778;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cow img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}.comment{border-top:1px solid #eee;padding:10px 0}.hidden{display:none}@media(max-width:640px){.grid{grid-template-columns:1fr}}
-</style></head><body>
-<header><b>🐄 착유사 커뮤니티</b><span>양도 게시판</span></header>
-<nav><button class="on" data-t="all">전체</button><button data-t="양도">농장 양도</button><button data-t="착유">착유 후기</button><button data-t="관리">관리 팁</button></nav>
-<main>
-<section class="card"><h2>공지</h2><p>착유사만 이용 가능합니다. 농장 양도 글은 양도 게시판에서 확인하세요.</p></section>
-<div id="list"></div>
-<section class="grid">
-<article class="card cow"><img src="https://kimluna.uk/milkk/MK/in/05.png" alt="모카"><h3>모카</h3><p>잘 나옴. 부끄러움 많음.</p></article>
-<article class="card cow"><img src="https://kimluna.uk/milkk/MI/in/08.png" alt="밀키"><h3>밀키</h3><p>착유 안 돼서 처분하려다 아까워서 그냥 넘김. 알아서 하셈.</p></article>
-</section>
-<section id="detail" class="card hidden"></section>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>착유사 커뮤니티 | 양도 게시판</title>
+<meta name="description" content="농장 팝니다. 젖소 두 마리 남음. 착유는 잘 됩니다." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --green:#009a44; --green-d:#007a36; --green-deep:#005c2b;
+    --green-bg:#eef7f1; --green-line:#cfe6d8;
+    --ink:#222; --ink2:#666; --ink3:#999;
+    --line:#ddd; --line2:#eee; --bg:#fff; --gray-bg:#f7f7f7;
+    --red:#d32f2f;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *{transition:none!important;animation:none!important}
+  }
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+    font-size:15px;line-height:1.55;letter-spacing:-.01em;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  img{max-width:100%;display:block}
+  a{color:inherit;text-decoration:none}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;background:none;border:0}
+  h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.03em}
+  .wrap{width:min(1200px,100% - 40px);margin:0 auto}
+  :focus-visible{outline:2px solid var(--green);outline-offset:2px}
+
+  /* 상단 유틸 */
+  .util{background:var(--green-deep);color:#d7ecdf;font-size:12.5px}
+  .util .wrap{display:flex;align-items:center;height:34px}
+  .util .u-left{font-weight:700;color:#fff}
+  .util nav{margin-left:auto;display:flex}
+  .util nav a{padding:0 12px;line-height:34px}
+  .util nav a + a{border-left:1px solid rgba(255,255,255,.25)}
+  .util nav a:hover{color:#fff;text-decoration:underline}
+
+  /* 헤더 / GNB */
+  header.site{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:60}
+  .head-main{display:flex;align-items:center;gap:28px;padding:16px 0 14px}
+  .logo{display:flex;align-items:center;gap:10px;flex:none}
+  .logo-mark{width:40px;height:40px;border-radius:9px;background:var(--green);
+    display:grid;place-items:center;color:#fff;font-weight:900;font-size:19px}
+  .logo-text{line-height:1.15}
+  .logo-text b{display:block;font-size:21px;font-weight:900;color:var(--green-deep);letter-spacing:-.04em}
+  .logo-text small{font-size:10.5px;font-weight:700;color:var(--ink3);letter-spacing:.14em}
+  .gnb{display:flex;margin-left:auto}
+  .gnb a{font-size:17px;font-weight:700;padding:10px 18px;position:relative}
+  .gnb a:hover,.gnb a:focus-visible{color:var(--green-d)}
+  .gnb a::after{content:"";position:absolute;left:18px;right:18px;bottom:2px;height:3px;
+    background:var(--green);transform:scaleX(0);transition:transform .18s}
+  .gnb a:hover::after{transform:scaleX(1)}
+  .head-cta{flex:none;background:var(--green);color:#fff;font-weight:700;
+    padding:11px 22px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center}
+  .head-cta:hover{background:var(--green-d)}
+  .menu-btn{display:none;margin-left:auto;width:46px;height:46px;border:1px solid var(--line);
+    border-radius:6px;font-size:20px;line-height:1}
+  .mobile-nav{display:none;border-top:1px solid var(--line2);padding:6px 0 10px}
+  .mobile-nav.open{display:block}
+  .mobile-nav a{display:block;padding:13px 4px;font-weight:700;font-size:16px;border-bottom:1px solid var(--line2)}
+  .mobile-nav a:last-child{border-bottom:0;color:var(--green-d)}
+
+  /* 게시글 머리 */
+  .post-bar{background:#fff;border-bottom:1px solid var(--line2)}
+  .post-bar .wrap{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:14px 0;font-size:13.5px;color:var(--ink2)}
+  .post-bar .cat{color:var(--green-d);font-weight:900}
+  .post-bar .ptitle{color:var(--ink);font-weight:700}
+  .post-bar .pmeta{margin-left:auto}
+  /* 댓글 */
+  .cmt{border-top:1px solid var(--line2);padding:14px 2px}
+  .cmt b{font-size:14px}.cmt .cmeta{color:var(--ink3);font-size:12.5px;margin-left:8px}
+  .cmt p{margin:4px 0 0;color:#3d4a41}
+  .cmt-form{display:flex;gap:8px;margin-top:16px}
+  .cmt-form input{flex:1;border:1px solid var(--line);border-radius:6px;padding:12px;min-height:48px}
+  /* 히어로 배너 */
+  .hero{background:linear-gradient(100deg,#e7f4ec 0%,#f4faf6 55%,#fff 100%);
+    border-bottom:1px solid var(--green-line);overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);
+    gap:44px;align-items:center;padding:52px 0 46px}
+  .hero-badge{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--green);
+    color:var(--green-d);font-weight:700;font-size:13px;padding:5px 13px;border-radius:999px}
+  .hero-badge i{width:7px;height:7px;border-radius:50%;background:var(--red);display:block}
+  .hero h1{font-size:clamp(38px,4.6vw,56px);font-weight:900;line-height:1.14;margin:18px 0 16px;color:#14261b}
+  .hero h1 .g{color:var(--green)}
+  .hero .lede{font-size:17px;color:#3d4a41;margin:0 0 28px;line-height:1.75}
+  .hero .lede b{color:var(--ink)}
+  .hero-btns{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;
+    padding:13px 28px;border-radius:6px;min-height:50px;border:1px solid var(--green-d);
+    color:var(--green-d);background:#fff;font-size:15.5px}
+  .btn:hover{background:var(--green-bg)}
+  .btn-solid{background:var(--green);border-color:var(--green);color:#fff}
+  .btn-solid:hover{background:var(--green-d)}
+  .hero-note{margin:16px 0 0;font-size:13.5px;color:var(--ink2)}
+  .hero-note b{color:var(--red)}
+
+  .slider{position:relative}
+  .slides{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 14px 34px rgba(0,60,30,.16);
+    aspect-ratio:16/10.4;background:#dfe9e1}
+  .slide{position:absolute;inset:0;opacity:0;transition:opacity .55s;pointer-events:none;margin:0}
+  .slide.on{opacity:1;pointer-events:auto}
+  .slide img{width:100%;height:100%;object-fit:cover;object-position:center 22%}
+  .slide figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;color:#fff;
+    font-weight:700;font-size:15px;background:linear-gradient(transparent,rgba(0,30,15,.72))}
+  .slide figcaption small{display:block;font-weight:400;font-size:12.5px;opacity:.85}
+  .slider-ctrl{display:flex;align-items:center;gap:10px;margin-top:14px}
+  .dots{display:flex;gap:6px}
+  .dot{width:30px;height:28px;padding:0;position:relative}
+  .dot::before{content:"";position:absolute;left:2px;right:2px;top:50%;height:5px;
+    margin-top:-2.5px;border-radius:3px;background:#c9d8ce}
+  .dot[aria-current="true"]::before{background:var(--green)}
+  .ctrl-btn{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;
+    display:grid;place-items:center;font-size:15px;color:var(--ink2);background:#fff}
+  .ctrl-btn:hover{border-color:var(--green);color:var(--green-d)}
+  .slide-count{margin-left:auto;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .slide-count b{color:var(--green-d)}
+
+  /* 퀵메뉴 */
+  .quick{border-bottom:1px solid var(--line2)}
+  .quick .wrap{display:grid;grid-template-columns:repeat(5,1fr);padding:26px 0 22px}
+  .quick a{display:flex;flex-direction:column;align-items:center;gap:9px;font-weight:700;font-size:14.5px;padding:6px 4px}
+  .quick .ic{width:58px;height:58px;border-radius:50%;background:var(--green-bg);
+    display:grid;place-items:center;transition:background .15s}
+  .quick a:hover .ic{background:var(--green-line)}
+  .quick svg{width:27px;height:27px;stroke:var(--green-d);fill:none;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+
+  /* 섹션 공통 */
+  section{padding:56px 0}
+  .sec-head{display:flex;align-items:flex-end;gap:14px;margin-bottom:24px;flex-wrap:wrap}
+  .sec-head h2{font-size:27px;font-weight:900;color:#14261b}
+  .sec-head h2::before{content:"";display:block;width:34px;height:4px;background:var(--green);
+    border-radius:2px;margin-bottom:10px}
+
+  /* 공지 + 현황 */
+  .board-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:36px;align-items:start}
+  .notice-list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+  .notice-list li{display:flex;align-items:center;gap:12px;padding:15px 6px;border-bottom:1px solid var(--line2)}
+  .n-badge{flex:none;font-size:12px;font-weight:700;padding:3px 9px;border-radius:4px;
+    background:var(--green-bg);color:var(--green-d);border:1px solid var(--green-line)}
+  .n-badge.red{background:#fdecec;color:var(--red);border-color:#f3c8c8}
+  .notice-list .n-title{font-weight:700}
+  .notice-list .n-desc{color:var(--ink2);font-size:14px}
+  .notice-list .n-state{margin-left:auto;flex:none;font-size:13px;font-weight:700;color:var(--ink3)}
+  .notice-list .n-state.red{color:var(--red)}
+
+  table{width:100%;border-collapse:collapse}
+  .tbl{border-top:2px solid var(--green-d)}
+  .tbl th,.tbl td{padding:13px 14px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+  .tbl thead th{background:var(--green-bg);color:var(--green-deep);font-size:14px}
+  .tbl tbody th{background:var(--gray-bg);width:34%;font-size:14.5px}
+  .tbl td{font-size:14.5px}
+  .tbl .strong{font-weight:900;color:var(--green-d);font-size:16px}
+  .tbl .warn{font-weight:700;color:var(--red)}
+
+  /* 젖소 현황 */
+  .cows-sec{background:var(--gray-bg);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+  .cow-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .cow-card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    display:flex;flex-direction:column}
+  .cow-photo{position:relative}
+  .cow-photo img.main{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:center 20%}
+  .cow-no{position:absolute;top:14px;left:14px;background:var(--green);color:#fff;
+    font-weight:700;font-size:12.5px;padding:5px 12px;border-radius:4px}
+  .cow-thumbs{display:flex;gap:8px;padding:14px 18px 0;flex-wrap:wrap}
+  .cow-thumbs button{width:76px;height:56px;padding:0;border:2px solid var(--line);
+    border-radius:6px;overflow:hidden;min-height:44px}
+  .cow-thumbs button img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+  .cow-thumbs button[aria-pressed="true"]{border-color:var(--green)}
+  .cow-body{padding:16px 20px 22px;display:flex;flex-direction:column;gap:16px;flex:1}
+  .cow-name{display:flex;align-items:baseline;gap:10px}
+  .cow-name h3{font-size:24px;font-weight:900}
+  .cow-name span{font-size:12px;font-weight:700;color:var(--ink3);letter-spacing:.1em}
+  .cow-name .status{margin-left:auto;font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px;letter-spacing:0}
+  .status-ok{background:var(--green-bg);color:var(--green-d)}
+  .status-no{background:#fdecec;color:var(--red)}
+  .spec{border-top:1px solid var(--line2);margin:0}
+  .spec div{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line2)}
+  .spec dt{font-weight:700;color:var(--green-deep)}
+  .spec dd{margin:0;color:#3d4a41}
+  .meters{display:grid;gap:11px;margin-top:auto}
+  .meter{display:grid;grid-template-columns:52px 1fr 34px;align-items:center;gap:12px;
+    font-size:13.5px;font-weight:700}
+  .meter .track{height:9px;background:#e9efeb;border-radius:5px;overflow:hidden}
+  .meter .fill{display:block;height:100%;width:0;border-radius:5px;transition:width .9s ease}
+  .fill-green{background:var(--green)} .fill-red{background:var(--red)} .fill-gray{background:#9db3a5}
+  .meter .val{text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
+
+  /* 사진 자료 */
+  .tabs{display:flex;border-bottom:2px solid var(--ink);margin-bottom:26px;flex-wrap:wrap}
+  .tab{padding:12px 24px;font-weight:700;font-size:15.5px;color:var(--ink2);
+    border:1px solid transparent;border-bottom:0;margin-bottom:-2px;min-height:48px}
+  .tab[aria-pressed="true"]{color:var(--green-deep);border-color:var(--ink);
+    border-bottom:2px solid #fff;background:#fff}
+  .gal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .gal-item{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .gal-item[hidden]{display:none}
+  .gal-open{display:block;width:100%;padding:0;text-align:left}
+  .gal-open .thumb{display:block;overflow:hidden}
+  .gal-open img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 22%;
+    transition:transform .3s}
+  .gal-open:hover img{transform:scale(1.04)}
+  .gal-open figcaption{padding:12px 14px;font-weight:700;font-size:14.5px;
+    display:flex;align-items:center;gap:8px}
+  .gal-open figcaption small{margin-left:auto;font-weight:400;color:var(--ink3);font-size:12px;flex:none}
+
+  /* 포함 내역 / 조건 */
+  .deal-box{margin-top:26px;border:1px solid var(--green-line);background:var(--green-bg);
+    border-radius:12px;padding:26px 30px}
+  .deal-box h3{font-size:18px;font-weight:900;color:var(--green-deep);margin-bottom:14px}
+  .deal-box ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:9px 34px}
+  .deal-box li{padding-left:18px;position:relative;font-weight:500}
+  .deal-box li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;
+    border-radius:50%;background:var(--green)}
+  .deal-box p{margin:16px 0 0;color:var(--ink2);font-size:14px}
+  .state-badge{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:4px;
+    background:var(--green-bg);color:var(--green-d);border:1px solid var(--green-line);white-space:nowrap}
+  .state-badge.bad{background:#fdecec;color:var(--red);border-color:#f3c8c8}
+
+  /* 인수 문의 */
+  .apply-sec{background:var(--gray-bg);border-top:1px solid var(--line2)}
+  .apply-grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:26px;align-items:start}
+  .form-card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .form-card .f-head{background:var(--green-deep);color:#fff;padding:16px 22px;font-weight:700;font-size:16px}
+  .form-card .f-head small{display:block;font-weight:400;font-size:12.5px;opacity:.85;margin-top:2px}
+  .form-body{padding:8px 22px 22px}
+  .field{display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:center;
+    padding:16px 0;border-bottom:1px solid var(--line2)}
+  .field label{font-weight:700;font-size:14.5px}
+  .field .req{color:var(--red)}
+  .field input[type="text"],.field select{width:100%;border:1px solid #c9c9c9;border-radius:6px;
+    padding:12px 14px;min-height:50px;background:#fff}
+  .field input:focus,.field select:focus{outline:2px solid var(--green);border-color:var(--green)}
+  .form-err{color:var(--red);font-weight:700;font-size:14px;min-height:1.5em;margin:12px 0 4px}
+  .form-submit{width:100%}
+  .out-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px;min-height:230px}
+  .out-card h3{font-size:16px;font-weight:900;margin-bottom:12px}
+  .out-card .placeholder{color:var(--ink3);margin:0}
+  .out-card pre{white-space:pre-wrap;font-family:inherit;margin:0;line-height:1.85;
+    background:var(--gray-bg);border:1px solid var(--line2);border-radius:8px;padding:16px 18px}
+  .copy-row{display:flex;gap:12px;align-items:center;margin-top:16px;flex-wrap:wrap}
+  .copy-row .btn{padding:11px 24px;min-height:46px}
+  .copy-row .btn:disabled{opacity:.45;cursor:not-allowed}
+  .copy-msg{font-weight:700;color:var(--green-d);font-size:14px}
+
+  /* 푸터 */
+  footer{background:#333;color:#bbb;font-size:13.5px}
+  .f-links{border-bottom:1px solid #4a4a4a}
+  .f-links .wrap{display:flex;flex-wrap:wrap}
+  .f-links a{padding:15px 18px 15px 0;font-weight:700;color:#ddd}
+  .f-links a:hover{color:#fff;text-decoration:underline}
+  .f-main{display:flex;justify-content:space-between;gap:26px;flex-wrap:wrap;padding:28px 0 34px}
+  .f-brand{font-size:19px;font-weight:900;color:#fff;margin-bottom:8px}
+  footer p{margin:3px 0}
+  .f-note{color:#8f8f8f}
+  .f-sign{text-align:right}
+  .f-sign b{color:#fff;font-size:15px}
+
+  /* 라이트박스 */
+  .lightbox{position:fixed;inset:0;z-index:90;background:rgba(10,18,13,.94);
+    display:none;place-items:center;padding:20px}
+  .lightbox.open{display:grid}
+  .lightbox figure{margin:0;max-width:min(940px,100%);background:#fff;border-radius:12px;overflow:hidden}
+  .lightbox img{width:100%;max-height:76vh;object-fit:contain;background:#101510}
+  .lightbox figcaption{padding:14px 18px;font-weight:700;text-align:center}
+  .lb-btn{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.5);background:rgba(10,18,13,.65);color:#fff;
+    font-size:24px;font-weight:700;display:grid;place-items:center}
+  .lb-prev{left:16px}.lb-next{right:16px}
+  .lb-close{position:absolute;top:16px;right:16px;width:52px;height:52px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.5);background:rgba(10,18,13,.65);color:#fff;font-size:19px}
+
+  .mobile-cta{display:none}
+
+  /* 반응형 */
+  @media (max-width:1024px){
+    .gnb{display:none}
+    .head-cta{display:none}
+    .menu-btn{display:block}
+    .hero .wrap{grid-template-columns:1fr;gap:34px;padding:40px 0 38px}
+    .board-grid,.cow-grid,.apply-grid{grid-template-columns:1fr}
+    .gal-grid{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (max-width:680px){
+    .wrap{width:calc(100% - 32px)}
+    .util .u-left{display:none}
+    .util nav{margin-left:0}
+    .util nav a:first-child{padding-left:0}
+    .head-main{padding:12px 0}
+    .logo-text b{font-size:19px}
+    section{padding:42px 0}
+    .sec-head h2{font-size:23px}
+    .quick .wrap{padding:20px 0 16px}
+    .quick .ic{width:48px;height:48px}
+    .quick svg{width:23px;height:23px}
+    .quick a{font-size:12.5px;gap:7px}
+    .gal-grid{grid-template-columns:1fr 1fr;gap:12px}
+    .tab{padding:11px 15px;font-size:14.5px}
+    .deal-box{padding:22px 20px}
+    .deal-box ul{grid-template-columns:1fr}
+    .field{grid-template-columns:1fr;gap:8px}
+    .notice-list li{flex-wrap:wrap;row-gap:4px}
+    .notice-list .n-desc{flex-basis:100%}
+    .tbl thead{display:none}
+    .tbl,.tbl tbody,.tbl tr,.tbl th,.tbl td{display:block;width:100%}
+    .tbl tr{border-bottom:1px solid var(--line);padding:12px 2px}
+    .tbl th,.tbl td{border-bottom:0;padding:2px 4px}
+    .tbl tbody th{background:none;width:auto;color:var(--green-deep)}
+    .f-sign{text-align:left}
+    .mobile-cta{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:70;
+      padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.07);
+      transform:translateY(110%);transition:transform .25s}
+    .mobile-cta.show{transform:translateY(0)}
+    .mobile-cta .btn{flex:1;padding:12px 6px;min-height:50px}
+    body{padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+</style>
+</head>
+<body>
+
+<div class="util">
+  <div class="wrap">
+    <span class="u-left">착유사 커뮤니티 · 양도 게시판</span>
+    <nav aria-label="유틸 메뉴">
+      <a href="#cows">젖소 현황</a>
+      <a href="#gallery">사진 자료</a>
+      <a href="#included">포함 내역</a>
+      <a href="#apply">인수 문의</a>
+    </nav>
+  </div>
+</div>
+
+<header class="site">
+  <div class="wrap">
+    <div class="head-main">
+      <a class="logo" href="#top" aria-label="착유사 커뮤니티 홈">
+        <span class="logo-mark" aria-hidden="true">착</span>
+        <span class="logo-text"><b>착유사 커뮤니티</b><small>MILKER COMMUNITY</small></span>
+      </a>
+      <nav class="gnb" aria-label="주요 메뉴">
+        <a href="#top">양도 게시판</a>
+        <a href="#notice">공지사항</a>
+        <a href="#cows">젖소 현황</a>
+        <a href="#gallery">사진 자료</a>
+        <a href="#included">포함 내역</a>
+        <a href="#apply">인수 문의</a>
+      </nav>
+      <a class="head-cta" href="#apply">인수 문의하기</a>
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mobile-nav" aria-label="메뉴 열기">☰</button>
+    </div>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="모바일 메뉴">
+      <a href="#top">양도 게시판</a>
+      <a href="#notice">공지사항</a>
+      <a href="#cows">젖소 현황</a>
+      <a href="#gallery">사진 자료</a>
+      <a href="#included">포함 내역</a>
+      <a href="#apply">인수 문의하기</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="post-bar">
+    <div class="wrap">
+      <span class="cat">양도 게시판</span>
+      <span class="ptitle">농장 팝니다. 젖소 두 마리 남음</span>
+      <span class="pmeta">전농장주 · 조회 1,204 · 댓글 5</span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="hero-badge"><i></i>급처 · 젖소 두 마리 남음 · 따로 안 팝니다</span>
+        <h1>농장 <span class="g">팝니다.</span></h1>
+        <p class="lede">
+          젖소 두 마리 남음.<br />
+          <b>착유는 잘 됩니다. 양은 많이 나옵니다.</b><br />
+          맛 얘기는 하지 마세요.<br />
+          인수하면 바로 시작할 수 있습니다.
+        </p>
+        <div class="hero-btns">
+          <a class="btn btn-solid" href="#apply">인수 문의</a>
+          <a class="btn" href="#cows">젖소 현황 보기</a>
+        </div>
+        <p class="hero-note">전화 받지 않음. <b>연락은 문자로만.</b></p>
+      </div>
+
+      <div class="slider" aria-label="홍보 촬영 사진">
+        <div class="slides" id="slides">
+          <figure class="slide on">
+            <img src="assets/milky-promo.png" alt="홍보 촬영 중인 밀키" />
+            <figcaption>밀키<small>홍보 촬영분</small></figcaption>
+          </figure>
+          <figure class="slide">
+            <img src="assets/mocha-promo.png" alt="홍보 촬영 중인 모카" />
+            <figcaption>모카<small>홍보 촬영분</small></figcaption>
+          </figure>
+        </div>
+        <div class="slider-ctrl">
+          <div class="dots" role="group" aria-label="배너 선택">
+            <button type="button" class="dot" data-slide="0" aria-current="true" aria-label="밀키 배너"></button>
+            <button type="button" class="dot" data-slide="1" aria-current="false" aria-label="모카 배너"></button>
+          </div>
+          <button type="button" class="ctrl-btn" id="slide-prev" aria-label="이전 배너">‹</button>
+          <button type="button" class="ctrl-btn" id="slide-next" aria-label="다음 배너">›</button>
+          <button type="button" class="ctrl-btn" id="slide-pause" aria-label="배너 자동 넘김 멈추기" aria-pressed="false">❚❚</button>
+          <span class="slide-count"><b id="slide-cur">1</b> / 2</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick">
+    <div class="wrap">
+      <a href="#notice">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg></span>
+        공지사항
+      </a>
+      <a href="#cows">
+        <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="6"/><path d="M7 8 5 4M17 8l2-4M9.5 13h.01M14.5 13h.01M10 16.5c1.2.8 2.8.8 4 0"/></svg></span>
+        젖소 현황
+      </a>
+      <a href="#gallery">
+        <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg></span>
+        사진 자료
+      </a>
+      <a href="#included">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="m8.5 12 2.5 2.5L15.5 9"/></svg></span>
+        포함 내역
+      </a>
+      <a href="#apply">
+        <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
+        인수 문의
+      </a>
+    </div>
+  </div>
+
+  <section id="notice">
+    <div class="wrap">
+      <div class="board-grid">
+        <div>
+          <div class="sec-head">
+            <h2>공지사항</h2>
+          </div>
+          <ul class="notice-list">
+            <li>
+              <span class="n-badge red">공지</span>
+              <span class="n-title">거래처</span>
+              <span class="n-desc">줄었습니다. 이유는 모르겠음.</span>
+              <span class="n-state red">끊김</span>
+            </li>
+            <li>
+              <span class="n-badge">안내</span>
+              <span class="n-title">다른 젖소</span>
+              <span class="n-desc">팔았습니다. 두 마리만 남음.</span>
+              <span class="n-state">없음</span>
+            </li>
+            <li>
+              <span class="n-badge">안내</span>
+              <span class="n-title">저는</span>
+              <span class="n-desc">더 하기 싫음. 떠날 겁니다.</span>
+              <span class="n-state">끝</span>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <div class="sec-head">
+            <h2>현황 요약</h2>
+          </div>
+          <table class="tbl">
+            <tbody>
+              <tr><th scope="row">남은 젖소</th><td><span class="strong">2마리</span></td></tr>
+              <tr><th scope="row">착유량</th><td>많음</td></tr>
+              <tr><th scope="row">우유 맛</th><td class="warn">묻지 마세요</td></tr>
+              <tr><th scope="row">인수 가능</th><td>즉시</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cows" class="cows-sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>젖소 현황</h2>
+      </div>
+      <div class="cow-grid">
+
+        <article class="cow-card">
+          <div class="cow-photo">
+            <span class="cow-no">개체 01</span>
+            <img class="main" id="mocha-main" src="assets/mocha-standing.jpg" alt="축사 안에서 카메라를 바라보는 모카" />
+          </div>
+          <div class="cow-thumbs" role="group" aria-label="모카 사진 고르기">
+            <button type="button" data-target="mocha-main" data-src="assets/mocha-standing.jpg" aria-pressed="true" aria-label="모카 서 있는 사진"><img src="assets/mocha-standing.jpg" alt="" /></button>
+            <button type="button" data-target="mocha-main" data-src="assets/mocha-kneeling.jpg" aria-pressed="false" aria-label="모카 무릎 꿇은 사진"><img src="assets/mocha-kneeling.jpg" alt="" /></button>
+            <button type="button" data-target="mocha-main" data-src="assets/mocha-promo.png" aria-pressed="false" aria-label="모카 홍보 촬영 사진"><img src="assets/mocha-promo.png" alt="" /></button>
+          </div>
+          <div class="cow-body">
+            <div class="cow-name">
+              <h3>모카</h3><span>MOCHA</span>
+              <span class="status status-ok">착유 가능</span>
+            </div>
+            <dl class="spec">
+              <div><dt>착유</dt><dd>흥분 빠름. 양 잘 나옴.</dd></div>
+              <div><dt>우유</dt><dd>달다고들 함. 지금은 모름.</dd></div>
+              <div><dt>성격</dt><dd>관심 없으면 삐짐. 시끄러움.</dd></div>
+            </dl>
+            <div class="meters" aria-label="모카 상태 지표">
+              <div class="meter"><span>착유량</span><span class="track"><span class="fill fill-green" data-w="88"></span></span><span class="val">88</span></div>
+              <div class="meter"><span>상태</span><span class="track"><span class="fill fill-red" data-w="36"></span></span><span class="val">36</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="cow-card">
+          <div class="cow-photo">
+            <span class="cow-no">개체 02</span>
+            <img class="main" id="milky-main" src="assets/milky-standing.jpg" alt="축사 안에서 카메라를 바라보는 밀키" />
+          </div>
+          <div class="cow-thumbs" role="group" aria-label="밀키 사진 고르기">
+            <button type="button" data-target="milky-main" data-src="assets/milky-standing.jpg" aria-pressed="true" aria-label="밀키 서 있는 사진"><img src="assets/milky-standing.jpg" alt="" /></button>
+            <button type="button" data-target="milky-main" data-src="assets/milky-kneeling.jpg" aria-pressed="false" aria-label="밀키 무릎 꿇은 사진"><img src="assets/milky-kneeling.jpg" alt="" /></button>
+            <button type="button" data-target="milky-main" data-src="assets/milky-promo.png" aria-pressed="false" aria-label="밀키 홍보 촬영 사진"><img src="assets/milky-promo.png" alt="" /></button>
+            <button type="button" data-target="milky-main" data-src="assets/milky-no-milk.png" aria-pressed="false" aria-label="밀키 착유 안 되는 사진"><img src="assets/milky-no-milk.png" alt="" /></button>
+          </div>
+          <div class="cow-body">
+            <div class="cow-name">
+              <h3>밀키</h3><span>MILKY</span>
+              <span class="status status-no">착유 불가</span>
+            </div>
+            <dl class="spec">
+              <div><dt>착유</dt><dd>안 나옴. 처분하려다 아까워서 그냥 넘김.</dd></div>
+              <div><dt>우유</dt><dd>고소하다고들 함. 지금은 모름.</dd></div>
+              <div><dt>성격</dt><dd>조용함. 참다가 쓰러짐. 알아서 보셈.</dd></div>
+            </dl>
+            <div class="meters" aria-label="밀키 상태 지표">
+              <div class="meter"><span>착유량</span><span class="track"><span class="fill fill-red" data-w="0"></span></span><span class="val">0</span></div>
+              <div class="meter"><span>상태</span><span class="track"><span class="fill fill-gray" data-w="50"></span></span><span class="val">50</span></div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>사진 자료</h2>
+      </div>
+      <div class="tabs" role="group" aria-label="사진 분류">
+        <button type="button" class="tab" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" class="tab" data-filter="mocha" aria-pressed="false">모카</button>
+        <button type="button" class="tab" data-filter="milky" aria-pressed="false">밀키</button>
+        <button type="button" class="tab" data-filter="promo" aria-pressed="false">홍보 촬영분</button>
+      </div>
+      <div class="gal-grid" id="gal-grid">
+        <figure class="gal-item" data-cat="milky promo"><button type="button" class="gal-open" data-full="assets/milky-promo.png" data-cap="밀키 홍보 촬영"><span class="thumb"><img src="assets/milky-promo.png" alt="홍보 촬영 중인 밀키" loading="lazy" /></span><figcaption>밀키 홍보 촬영<small>홍보 촬영분</small></figcaption></button></figure>
+        <figure class="gal-item" data-cat="milky"><button type="button" class="gal-open" data-full="assets/milky-standing.jpg" data-cap="밀키"><span class="thumb"><img src="assets/milky-standing.jpg" alt="서 있는 밀키" loading="lazy" /></span><figcaption>밀키<small>밀키</small></figcaption></button></figure>
+        <figure class="gal-item" data-cat="mocha"><button type="button" class="gal-open" data-full="assets/mocha-standing.jpg" data-cap="모카"><span class="thumb"><img src="assets/mocha-standing.jpg" alt="서 있는 모카" loading="lazy" /></span><figcaption>모카<small>모카</small></figcaption></button></figure>
+        <figure class="gal-item" data-cat="milky"><button type="button" class="gal-open" data-full="assets/milky-kneeling.jpg" data-cap="밀키, 우리 안"><span class="thumb"><img src="assets/milky-kneeling.jpg" alt="볏짚 위에 무릎 꿇고 앉은 밀키" loading="lazy" /></span><figcaption>밀키, 우리 안<small>밀키</small></figcaption></button></figure>
+        <figure class="gal-item" data-cat="mocha"><button type="button" class="gal-open" data-full="assets/mocha-kneeling.jpg" data-cap="모카, 우리 안"><span class="thumb"><img src="assets/mocha-kneeling.jpg" alt="볏짚 위에 무릎 꿇고 앉은 모카" loading="lazy" /></span><figcaption>모카, 우리 안<small>모카</small></figcaption></button></figure>
+        <figure class="gal-item" data-cat="mocha promo"><button type="button" class="gal-open" data-full="assets/mocha-promo.png" data-cap="모카 홍보 촬영"><span class="thumb"><img src="assets/mocha-promo.png" alt="홍보 촬영 중인 모카" loading="lazy" /></span><figcaption>모카 홍보 촬영<small>홍보 촬영분</small></figcaption></button></figure>
+        <figure class="gal-item" data-cat="milky"><button type="button" class="gal-open" data-full="assets/milky-no-milk.png" data-cap="밀키. 착유 안 돼서 처분하려다 아까워서 그냥 넘김. 알아서 하셈."><span class="thumb"><img src="assets/milky-no-milk.png" alt="착유기에도 우유가 나오지 않는 밀키" loading="lazy" /></span><figcaption>밀키. 착유 안 됨.<small>밀키</small></figcaption></button></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="included" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>포함 내역</h2>
+      </div>
+      <table class="tbl">
+        <thead>
+          <tr><th scope="col" style="width:22%">구분</th><th scope="col">내용</th><th scope="col" style="width:16%">상태</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">축사</th><td>있음.</td><td><span class="state-badge">포함</span></td></tr>
+          <tr><th scope="row">방목장</th><td>울타리 기울었음. 알아서 고치셈.</td><td><span class="state-badge bad">보수 필요</span></td></tr>
+          <tr><th scope="row">착유기</th><td>오래됐음. 돌아는 감.</td><td><span class="state-badge">포함</span></td></tr>
+          <tr><th scope="row">저장고</th><td>있음.</td><td><span class="state-badge">포함</span></td></tr>
+          <tr><th scope="row">사료</th><td>거의 없음.</td><td><span class="state-badge bad">없음</span></td></tr>
+          <tr><th scope="row">숙소</th><td>붙어 있음. 살든 말든.</td><td><span class="state-badge">포함</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="deal-box">
+        <h3>양도 조건</h3>
+        <ul>
+          <li>두 마리 같이. 따로 안 팜.</li>
+          <li>찔러보기 사양.</li>
+          <li>환불 없음.</li>
+          <li>인수 후 연락 금지.</li>
+        </ul>
+        <p>가격은 문자로. 밤에 연락하지 마세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="comments" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>댓글</h2>
+      </div>
+      <div class="cmt"><b>초원농장</b><span class="cmeta">착유사</span><p>밀키는 왜 안 나와요?</p></div>
+      <div class="cmt"><b>새벽착유</b><span class="cmeta">관리자</span><p>예쁨받아야 나오는 타입 아닌가. 기계만 걸면 안 나옴.</p></div>
+      <div class="cmt"><b>전농장주</b><span class="cmeta">글쓴이</span><p>모름. 알아서 하셈.</p></div>
+      <div class="cmt"><b>목장지기</b><span class="cmeta">착유사</span><p>모카만으로도 본전은 뽑겠네. 맛은 관리하면 돌아옴.</p></div>
+      <div class="cmt"><b>우유장인</b><span class="cmeta">관리자</span><p>양만 뽑으면 맛 떨어지는 거 맞죠? 상태부터 챙기세요.</p></div>
+      <form class="cmt-form" id="cmt-form">
+        <input type="text" id="cmt-input" placeholder="댓글을 입력하세요" aria-label="댓글 입력" />
+        <button type="submit" class="btn btn-solid">등록</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="apply" class="apply-sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>인수 문의</h2>
+      </div>
+      <div class="apply-grid">
+        <form class="form-card" id="apply-form" novalidate>
+          <div class="f-head">문의 신청<small>아래 항목을 입력하면 보낼 문자 내용이 만들어집니다.</small></div>
+          <div class="form-body">
+            <div class="field">
+              <label for="f-name">이름 <span class="req">*</span></label>
+              <input type="text" id="f-name" placeholder="이름을 입력하세요" autocomplete="name" />
+            </div>
+            <div class="field">
+              <label for="f-when">인수 가능 시기</label>
+              <select id="f-when">
+                <option value="바로">바로</option>
+                <option value="이번 주">이번 주</option>
+                <option value="보고 결정">보고 결정</option>
+              </select>
+            </div>
+            <p class="form-err" id="form-err" role="alert"></p>
+            <button type="submit" class="btn btn-solid form-submit">문의 문구 만들기</button>
+          </div>
+        </form>
+
+        <div class="out-card" aria-live="polite">
+          <h3>보낼 문자</h3>
+          <div id="letter-body"><p class="placeholder">이름을 입력하면 여기에 나옵니다.</p></div>
+          <div class="copy-row">
+            <button type="button" class="btn" id="copy-btn" disabled>복사하기</button>
+            <span class="copy-msg" id="copy-msg"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <div class="f-links">
+    <div class="wrap">
+      <a href="#notice">공지사항</a>
+      <a href="#cows">젖소 현황</a>
+      <a href="#gallery">사진 자료</a>
+      <a href="#included">포함 내역</a>
+      <a href="#apply">인수 문의</a>
+    </div>
+  </div>
+  <div class="wrap f-main">
+    <div>
+      <div class="f-brand">착유사 커뮤니티</div>
+      <p>젖소 두 마리. 사진은 홍보용.</p>
+      <p class="f-note">전화 받지 않음. 연락은 문자로만. 밤에 연락하지 마세요.</p>
+    </div>
+    <div class="f-sign">
+      <p><b>인수 후 연락 금지.</b></p>
+      <p class="f-note">전 주인</p>
+    </div>
+  </div>
+</footer>
+
+<div class="mobile-cta">
+  <a class="btn" href="#cows">젖소 현황</a>
+  <a class="btn btn-solid" href="#apply">인수 문의</a>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button type="button" class="lb-close" id="lb-close" aria-label="닫기">✕</button>
+  <button type="button" class="lb-btn lb-prev" id="lb-prev" aria-label="이전 사진">‹</button>
+  <figure>
+    <img id="lb-img" src="assets/milky-promo.png" alt="크게 본 사진" />
+    <figcaption id="lb-cap"></figcaption>
+  </figure>
+  <button type="button" class="lb-btn lb-next" id="lb-next" aria-label="다음 사진">›</button>
+</div>
+
 <script>
-const posts=[
-{t:"양도",title:"농장 팝니다. 젖소 두 마리 포함",body:"망해서 넘깁니다. 모카는 잘 나옴. 밀키는 안 나옴. 처분하려다 아까워서 같이 넘김. 알아서 하셈.",author:"전농장주",comments:["밀키는 왜 안 나와요?","예쁨받아야 나오는 타입 아닌가","모카만으로도 본전은 뽑겠네"]},
-{t:"착유",title:"양만 뽑으면 맛 떨어지는 거 맞죠?",body:"흥분하면 양은 느는데 건강이랑 기분 안 좋으면 맛이 확 떨어지네요.",author:"초원농장",comments:["맞음. 관리가 먼저임","밀키 같은 타입은 특히"]},
-{t:"관리",title:"목욕이랑 먹이기 순서 공유",body:"목욕, 먹이기, 재우기, 체온 확인. 기본만 해도 상태가 다릅니다.",author:"착유사협회",comments:["체온 확인 빼먹지 마세요"]}
-];
-const list=document.querySelector("#list"),detail=document.querySelector("#detail");
-function render(f="all"){list.innerHTML=posts.filter(p=>f=="all"||p.t==f).map((p,i)=>`<article class="card post" onclick="openPost(${posts.indexOf(p)})"><span class="tag">${p.t}</span><h3>${p.title}</h3><p class="meta">${p.author} · 댓글 ${p.comments.length}</p></article>`).join("")}
-function openPost(i){const p=posts[i];detail.classList.remove("hidden");detail.innerHTML=`<span class="tag">${p.t}</span><h2>${p.title}</h2><p>${p.body}</p><p class="meta">${p.author}</p>`+p.comments.map(c=>`<div class="comment"><b>관리자</b><br>${c}</div>`).join("");detail.scrollIntoView({behavior:"smooth"})}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");render(b.dataset.t)});
-render();
-</script></body></html>
+(function(){
+  "use strict";
+
+  var menuBtn = document.getElementById("menu-btn");
+  var mobileNav = document.getElementById("mobile-nav");
+  menuBtn.addEventListener("click", function(){
+    var open = mobileNav.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    menuBtn.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+    menuBtn.textContent = open ? "✕" : "☰";
+  });
+  mobileNav.querySelectorAll("a").forEach(function(a){
+    a.addEventListener("click", function(){
+      mobileNav.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+      menuBtn.textContent = "☰";
+    });
+  });
+
+  var mobileCta = document.querySelector(".mobile-cta");
+  var heroEl = document.querySelector(".hero");
+  if ("IntersectionObserver" in window && mobileCta && heroEl) {
+    new IntersectionObserver(function(entries){
+      mobileCta.classList.toggle("show", !entries[0].isIntersecting);
+    }, {threshold: 0}).observe(heroEl);
+  } else if (mobileCta) {
+    mobileCta.classList.add("show");
+  }
+
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var dots = Array.prototype.slice.call(document.querySelectorAll(".dot"));
+  var cur = document.getElementById("slide-cur");
+  var idx = 0, timer = null, paused = false;
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function showSlide(i){
+    idx = (i + slides.length) % slides.length;
+    slides.forEach(function(s, n){ s.classList.toggle("on", n === idx); });
+    dots.forEach(function(d, n){ d.setAttribute("aria-current", n === idx ? "true" : "false"); });
+    cur.textContent = String(idx + 1);
+  }
+  function startAuto(){
+    stopAuto();
+    if (paused || reduceMotion) return;
+    timer = setInterval(function(){ showSlide(idx + 1); }, 5000);
+  }
+  function stopAuto(){ if (timer) { clearInterval(timer); timer = null; } }
+
+  dots.forEach(function(d){
+    d.addEventListener("click", function(){
+      showSlide(parseInt(d.getAttribute("data-slide"), 10));
+      startAuto();
+    });
+  });
+  document.getElementById("slide-prev").addEventListener("click", function(){ showSlide(idx - 1); startAuto(); });
+  document.getElementById("slide-next").addEventListener("click", function(){ showSlide(idx + 1); startAuto(); });
+  var pauseBtn = document.getElementById("slide-pause");
+  if (reduceMotion) {
+    paused = true;
+    pauseBtn.textContent = "▶";
+    pauseBtn.setAttribute("aria-pressed", "true");
+    pauseBtn.setAttribute("aria-label", "배너 자동 넘김 켜기");
+  }
+  pauseBtn.addEventListener("click", function(){
+    paused = !paused;
+    pauseBtn.textContent = paused ? "▶" : "❚❚";
+    pauseBtn.setAttribute("aria-pressed", paused ? "true" : "false");
+    pauseBtn.setAttribute("aria-label", paused ? "배너 자동 넘김 켜기" : "배너 자동 넘김 멈추기");
+    if (paused) { stopAuto(); } else { startAuto(); }
+  });
+  var sliderEl = document.querySelector(".slider");
+  sliderEl.addEventListener("mouseenter", stopAuto);
+  sliderEl.addEventListener("mouseleave", startAuto);
+  startAuto();
+
+  document.querySelectorAll(".cow-thumbs button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var main = document.getElementById(btn.getAttribute("data-target"));
+      main.src = btn.getAttribute("data-src");
+      btn.parentElement.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
+      btn.setAttribute("aria-pressed", "true");
+    });
+  });
+
+  var fills = document.querySelectorAll(".meter .fill");
+  function showFills(){ fills.forEach(function(f){ f.style.width = f.getAttribute("data-w") + "%"; }); }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          e.target.style.width = e.target.getAttribute("data-w") + "%";
+          io.unobserve(e.target);
+        }
+      });
+    }, {threshold: .4});
+    fills.forEach(function(f){ io.observe(f); });
+    setTimeout(showFills, 3000);
+  } else { showFills(); }
+
+  var items = Array.prototype.slice.call(document.querySelectorAll(".gal-item"));
+  document.querySelectorAll(".tab").forEach(function(tab){
+    tab.addEventListener("click", function(){
+      document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-pressed", "false"); });
+      tab.setAttribute("aria-pressed", "true");
+      var f = tab.getAttribute("data-filter");
+      items.forEach(function(it){
+        it.hidden = !(f === "all" || it.getAttribute("data-cat").split(" ").indexOf(f) !== -1);
+      });
+    });
+  });
+
+  var lb = document.getElementById("lightbox"),
+      lbImg = document.getElementById("lb-img"),
+      lbCap = document.getElementById("lb-cap"),
+      visible = [], lbIdx = 0, lastFocus = null;
+  function showLb(i){
+    lbIdx = (i + visible.length) % visible.length;
+    var btn = visible[lbIdx].querySelector(".gal-open");
+    lbImg.src = btn.getAttribute("data-full");
+    lbImg.alt = btn.querySelector("img").alt;
+    lbCap.textContent = btn.getAttribute("data-cap");
+  }
+  document.querySelectorAll(".gal-open").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      visible = items.filter(function(it){ return !it.hidden; });
+      lbIdx = visible.indexOf(btn.closest(".gal-item"));
+      lastFocus = btn;
+      showLb(lbIdx);
+      lb.classList.add("open");
+      document.getElementById("lb-close").focus();
+    });
+  });
+  function closeLb(){
+    lb.classList.remove("open");
+    if (lastFocus) lastFocus.focus();
+  }
+  document.getElementById("lb-close").addEventListener("click", closeLb);
+  document.getElementById("lb-prev").addEventListener("click", function(){ showLb(lbIdx - 1); });
+  document.getElementById("lb-next").addEventListener("click", function(){ showLb(lbIdx + 1); });
+  lb.addEventListener("click", function(e){ if (e.target === lb) closeLb(); });
+  document.addEventListener("keydown", function(e){
+    if (!lb.classList.contains("open")) return;
+    if (e.key === "Escape") closeLb();
+    if (e.key === "ArrowLeft") showLb(lbIdx - 1);
+    if (e.key === "ArrowRight") showLb(lbIdx + 1);
+  });
+
+  var form = document.getElementById("apply-form"),
+      err = document.getElementById("form-err"),
+      letterBody = document.getElementById("letter-body"),
+      copyBtn = document.getElementById("copy-btn"),
+      copyMsg = document.getElementById("copy-msg"),
+      letterText = "";
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = document.getElementById("f-name").value.trim();
+    var when = document.getElementById("f-when").value;
+    if (!name) {
+      err.textContent = "이름 적으세요.";
+      document.getElementById("f-name").focus();
+      return;
+    }
+    err.textContent = "";
+    letterText = "농장 인수 문의합니다.\n이름: " + name + "\n가능 시기: " + when + "\n가격 알려주세요.";
+    var pre = document.createElement("pre");
+    pre.textContent = letterText;
+    letterBody.innerHTML = "";
+    letterBody.appendChild(pre);
+    copyBtn.disabled = false;
+    copyMsg.textContent = "";
+  });
+  copyBtn.addEventListener("click", function(){
+    if (!letterText) return;
+    function done(){ copyMsg.textContent = "복사됨."; }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = letterText;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e) { copyMsg.textContent = "복사 안 됨. 직접 복사하세요."; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(letterText).then(done, fallback);
+    } else { fallback(); }
+  });
+})();
+  var cmtForm=document.getElementById("cmt-form");
+  if(cmtForm){cmtForm.addEventListener("submit",function(e){e.preventDefault();var v=document.getElementById("cmt-input").value.trim();if(!v)return;var d=document.createElement("div");d.className="cmt";var b=document.createElement("b");b.textContent="나";var p=document.createElement("p");p.textContent=v;d.appendChild(b);d.appendChild(p);cmtForm.parentNode.insertBefore(d,cmtForm);document.getElementById("cmt-input").value="";});}
+</script>
+</body>
+</html>
